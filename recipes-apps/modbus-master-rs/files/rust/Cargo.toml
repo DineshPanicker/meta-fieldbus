@@ -1,0 +1,30 @@
+[package]
+name = "modbus-master"
+version = "2.0.0"
+edition = "2021"
+# Yocto scarthgap ships Rust 1.75: nothing newer may be used.
+rust-version = "1.75"
+description = "100 Hz SCHED_DEADLINE Modbus RTU scan-cycle master"
+license = "MIT"
+
+[lib]
+name = "modbus_master"
+path = "src/lib.rs"
+
+[[bin]]
+name = "modbus_master_rs"
+path = "src/main.rs"
+
+[dependencies]
+# Raw syscalls and constants: ppoll, ioctl, mlockall, clock_nanosleep, syscall.
+libc = "0.2"
+
+[profile.release]
+# The Rust counterpart of -fno-exceptions: a panic aborts instead of
+# unwinding. No unwinding tables, no surprise recovery paths in the RT loop.
+panic = "abort"
+lto = true
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"
