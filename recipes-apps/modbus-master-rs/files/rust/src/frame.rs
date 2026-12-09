@@ -64,6 +64,7 @@ pub const fn make_read_holding(slave: u8, first: u16, count: u16) -> [u8; 8] {
 }
 
 /// Slice equality usable in `const` context (`==` on slices is not `const`).
+#[allow(dead_code)] // only called by the compile-time asserts below
 const fn bytes_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
@@ -157,7 +158,7 @@ pub const fn parse_read_holding<const N: usize>(
 pub const BENCH_REPLY: [u8; 13] = [
     0x01, 0x03, 0x08, 0x00, 0x64, 0x00, 0xC8, 0x01, 0x2C, 0x01, 0x90, 0x90, 0x08,
 ];
-
+#[allow(dead_code)] // only called by the compile-time assert below
 const fn bench_reply_decodes() -> bool {
     match parse_read_holding::<4>(&BENCH_REPLY, 1) {
         Ok(r) => r[0] == 100 && r[1] == 200 && r[2] == 300 && r[3] == 400,

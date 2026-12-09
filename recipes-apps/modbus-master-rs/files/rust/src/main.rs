@@ -40,8 +40,15 @@ fn fail(what: &str, err: impl Display) -> ExitCode {
     eprintln!("{what}: {err}");
     ExitCode::FAILURE
 }
-
 fn main() -> ExitCode {
+    // A panic means a broken invariant: print it, then abort at once.
+    // Same effect as `panic = "abort"` (see Cargo.toml for why that
+    // can't be used under Yocto).
+    std::panic::set_hook(Box::new(|info| {
+        eprintln!("modbus_master_rs: {info}");
+        std::process::abort();
+    }));
+
     // ---------------- setup ----------------
     if let Err(e) = rt::lock_memory() {
         return fail("mlockall", e);
